@@ -1,0 +1,5 @@
+schema: 1
+modules:
+  - tosak-platform
+plans:
+  - docs/plans/*.md
