@@ -1,0 +1,32 @@
+package views
+
+// layout is the frame of every page. No page asks another site for anything,
+// so a visitor is known to nobody but this service.
+templ layout(title string) {
+	<!DOCTYPE html>
+	<html lang="en">
+		<head>
+			<meta charset="utf-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<meta name="robots" content="noindex"/>
+			<meta name="color-scheme" content="light dark"/>
+			<title>{ title }</title>
+			<link rel="icon" href={ asset("icon.svg") } type="image/svg+xml"/>
+			<link rel="stylesheet" href={ asset("skiwatch.css") }/>
+			<script src={ asset("ago.js") } defer></script>
+		</head>
+		<body>
+			{ children... }
+		</body>
+	</html>
+}
+
+// NotFound is the page for an address that no watch has.
+templ NotFound() {
+	@layout("No page here") {
+		<main>
+			<h1>No page here</h1>
+			<p class="headline">No watch has this address. Check the link that you got.</p>
+		</main>
+	}
+}

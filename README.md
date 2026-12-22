@@ -31,4 +31,9 @@ skiwatch add-reporter greece-2027 claude-task < token.txt
 
 The reporter posts to `/api/watches/greece-2027/reports` with the token as
 `Authorization: Bearer <token>`. `internal/report/testdata` has two good
-reports. A set `revoked_at` in the table `reporters` refuses a token.
+reports, and the [reporter's prompt](docs/reporter-prompt.md) explains every
+field. A set `revoked_at` in the table `reporters` refuses a token.
+
+Prometheus reads `skiwatch_last_report_timestamp_seconds` from `/metrics` on a
+port of its own, `:9090` (`METRICS_ADDR`). It names every watch, so the public
+route must not reach that port.

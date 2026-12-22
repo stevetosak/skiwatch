@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/stevetosak/skiwatch/internal/store"
+	"github.com/stevetosak/skiwatch/internal/views"
 )
 
 // readyTimeout keeps the readiness answer inside the probe's own timeout.
@@ -22,13 +23,16 @@ type Deps struct {
 	Log   *slog.Logger
 }
 
-// New returns the handler of every route.
+// New returns the handler of every public route.
 func New(d Deps) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health/live", live)
 	mux.HandleFunc("GET /health", d.health)
 	mux.HandleFunc("POST /api/watches/{slug}/reports", d.postReport)
-	return mux
+	mux.HandleFunc("GET /w/{slug}", d.watchPage)
+	mux.Handle("GET /static/", views.Static())
+	mux.HandleFunc("GET /", d.notFound)
+	return withHeaders(mux)
 }
 
 // live is the liveness probe: it answers while the process runs and checks

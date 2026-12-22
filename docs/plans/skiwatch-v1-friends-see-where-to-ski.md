@@ -58,12 +58,14 @@ service without help, and the page shows the second one and what changed, at
       stores it, and answers 201, 200 for a run it has, 401, 422 with the
       fault, or 409 after the trip.
 - [x] Process: the comparison of two reports, as a list of changes.
-- [ ] Display: the watch's page with the latest report, its changes, the note
+- [x] Display: the watch's page with the latest report, its changes, the note
       for old data and the note after the trip.
 - [ ] Deploy: the image, the route, the database and the Secrets on the cluster.
 - [ ] Send: the scheduled task's prompt and its cloud environment, with the
-      reporter's token.
-- [ ] The time of the last good report as a metric, and its alert.
+      reporter's token. The draft of the prompt is
+      [reporter-prompt.md](../reporter-prompt.md).
+- [ ] The time of the last good report as a metric, and its alert. The metric is
+      there; the alert belongs to the cluster.
 
 ## Part 2 — The email
 
