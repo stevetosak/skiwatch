@@ -53,7 +53,7 @@ and the way a report arrives is
 service without help, and the page shows the second one and what changed, at
 1280 and 390 px wide.
 
-- [ ] Store: the tables for watches, reporters and reports.
+- [x] Store: the tables for watches, reporters and reports.
 - [ ] Process: the endpoint that checks a report and its reporter's token,
       stores it, and answers 201, 200 for a run it has, 401 or 422 with the
       fault.

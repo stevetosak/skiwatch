@@ -9,7 +9,6 @@ import (
 	"context"
 	"database/sql"
 	"embed"
-	"errors"
 	"fmt"
 	"io/fs"
 
@@ -61,9 +60,6 @@ func (d *DB) Migrate(ctx context.Context) ([]string, error) {
 	}
 	provider, err := goose.NewProvider(goose.DialectPostgres, d.SQL, files,
 		goose.WithSessionLocker(locker))
-	if errors.Is(err, goose.ErrNoMigrations) {
-		return nil, nil
-	}
 	if err != nil {
 		return nil, fmt.Errorf("load migrations: %w", err)
 	}
