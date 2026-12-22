@@ -1,0 +1,431 @@
+/* skiwatch's theme of the tosak design system: the names of the tokens are the
+   system's, the values are skiwatch's own. Green, amber and red mean a status
+   and nothing else. */
+:root {
+  color-scheme: light dark;
+  --color-paper: light-dark(#eef3f7, #0f1e2e);
+  --color-paper-2: light-dark(#ffffff, #17293c);
+  --color-ink: light-dark(#14293d, #e9f0f6);
+  --color-muted: light-dark(#4d6275, #a3b6c7);
+  --color-rule: light-dark(#c9d6e0, #2c4259);
+  --color-focus: light-dark(#1b5e9b, #8cc4f2);
+  --color-link: light-dark(#1b5e9b, #8cc4f2);
+  --color-board: light-dark(#17324d, #1d3a57);
+  --color-board-ink: #ffffff;
+  --color-board-muted: #b9cede;
+  --color-ok: light-dark(#1d7a4c, #59c48c);
+  --color-warn: light-dark(#8a5a00, #f2b632);
+  --color-stop: light-dark(#b3352a, #ff8f80);
+  --color-warn-wash: light-dark(#fdf0cf, #3b3115);
+  --color-snow: light-dark(#cfe3f1, #dcecf7);
+  --font-body: "Avenir Next", Avenir, "Segoe UI Variable Text", "Segoe UI", Ubuntu, Roboto, system-ui, sans-serif;
+  --text-sm: 0.9375rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-title: clamp(1.375rem, 0.8vw + 1.05rem, 1.75rem);
+  --text-lead: clamp(1.5rem, 1.6vw + 1.1rem, 2.375rem);
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --radius-card: 6px;
+  --container: 1080px;
+  --gutter: clamp(16px, 4vw, 40px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  max-width: calc(var(--container) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: var(--space-lg) var(--gutter) var(--space-xl);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font: 400 var(--text-md) / 1.5 var(--font-body);
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+h1 {
+  font-size: var(--text-title);
+  line-height: 1.2;
+}
+
+h2 {
+  font-size: var(--text-lg);
+  line-height: 1.3;
+}
+
+h3 {
+  font-size: var(--text-md);
+}
+
+a {
+  color: var(--color-link);
+  text-underline-offset: 0.15em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.top p,
+.origin {
+  color: var(--color-muted);
+}
+
+.origin {
+  font-size: var(--text-sm);
+}
+
+.updated {
+  display: inline-block;
+  margin-left: var(--space-md);
+}
+
+.headline {
+  max-width: 26em;
+  margin: var(--space-lg) 0;
+  font-size: var(--text-lead);
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.note {
+  margin-top: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-card);
+  background: var(--color-paper-2);
+}
+
+.note-old {
+  background: var(--color-warn-wash);
+}
+
+/* What changed */
+
+.changes {
+  margin-bottom: var(--space-lg);
+}
+
+.changes ul {
+  margin-top: var(--space-xs);
+}
+
+.changes li {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, max-content) 1fr;
+  gap: var(--space-md);
+  padding: var(--space-xs) 0;
+}
+
+.changes li + li {
+  border-top: 1px solid var(--color-rule);
+}
+
+/* The picks: the board at the foot of the lifts */
+
+.picks {
+  padding: var(--space-lg);
+  border-radius: var(--radius-card);
+  background: var(--color-board);
+  color: var(--color-board-ink);
+}
+
+.picks ol {
+  display: grid;
+  gap: var(--space-lg);
+  margin-top: var(--space-md);
+}
+
+.picks h3,
+.picks .confidence {
+  color: var(--color-board-muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.picks .pick {
+  margin-bottom: var(--space-2xs);
+  font-size: var(--text-title);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* The resorts */
+
+.columns {
+  display: grid;
+  gap: var(--space-xl);
+  margin-top: var(--space-xl);
+}
+
+.columns > * {
+  min-width: 0;
+}
+
+.resort {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+  padding: var(--space-md);
+  border-radius: var(--radius-card);
+  background: var(--color-paper-2);
+}
+
+.resort-text {
+  min-width: 0;
+}
+
+.resort h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-sm);
+  margin-bottom: var(--space-2xs);
+  font-size: var(--text-lg);
+  line-height: 1.3;
+}
+
+.resort dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-lg);
+  margin-top: var(--space-sm);
+}
+
+.resort dt {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.resort dd {
+  font-weight: 600;
+}
+
+.status {
+  font-size: var(--text-md);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status::before {
+  content: "";
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 0.35em;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+.status-open {
+  color: var(--color-ok);
+}
+
+.status-open::before {
+  background: currentColor;
+}
+
+.status-partial {
+  color: var(--color-warn);
+}
+
+.status-partial::before {
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+}
+
+.status-closed {
+  color: var(--color-stop);
+}
+
+.status-unknown {
+  color: var(--color-muted);
+}
+
+.status-unknown::before {
+  border-style: dotted;
+}
+
+/* The snow stakes */
+
+.stakes {
+  display: flex;
+  gap: var(--space-xs);
+  text-align: center;
+}
+
+.stake {
+  width: 4rem;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  line-height: 1.25;
+}
+
+.stake b {
+  display: block;
+  color: var(--color-ink);
+}
+
+.stake svg {
+  display: block;
+  width: 100%;
+  height: 7rem;
+  margin-bottom: var(--space-2xs);
+}
+
+.band {
+  fill: var(--color-paper-2);
+}
+
+.band-dark {
+  fill: var(--color-ink);
+}
+
+.pole {
+  fill: none;
+  stroke: var(--color-ink);
+}
+
+.snow {
+  fill: var(--color-snow);
+}
+
+.ground {
+  fill: var(--color-muted);
+}
+
+.stake-unknown .band,
+.stake-unknown .ground {
+  fill: none;
+}
+
+.stake-unknown .pole {
+  stroke: var(--color-muted);
+  stroke-dasharray: 3 3;
+}
+
+.stake-unknown b {
+  color: inherit;
+  font-weight: 400;
+}
+
+/* What the sources say */
+
+.resort details {
+  grid-column: 1 / -1;
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--color-rule);
+}
+
+.resort summary {
+  color: var(--color-link);
+  cursor: pointer;
+}
+
+.disagree {
+  margin-left: var(--space-xs);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.resort details li {
+  margin-top: var(--space-sm);
+}
+
+.reliability {
+  margin-right: var(--space-2xs);
+  color: var(--color-ink);
+}
+
+.reliability-unverified {
+  padding: 0 0.4em;
+  border: 1px dashed currentColor;
+  border-radius: 3px;
+}
+
+/* The way there, the forecast and the sources */
+
+.aside {
+  display: grid;
+  align-content: start;
+  gap: var(--space-xl);
+}
+
+.aside li,
+.alerts li {
+  margin-top: var(--space-sm);
+}
+
+.alerts {
+  margin-top: var(--space-xl);
+}
+
+.sources .origin {
+  white-space: nowrap;
+}
+
+.sources p.origin {
+  white-space: normal;
+}
+
+.sources li + li {
+  margin-top: var(--space-2xs);
+}
+
+.sources p {
+  margin-top: var(--space-sm);
+}
+
+@media (width >= 44rem) {
+  .picks ol {
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  }
+}
+
+@media (width >= 62rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 19rem;
+  }
+}
+
+@media (width < 30rem) {
+  .updated {
+    display: block;
+    margin-left: 0;
+  }
+
+  .changes li {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .stake {
+    width: 3.25rem;
+  }
+}

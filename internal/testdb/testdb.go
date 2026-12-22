@@ -10,7 +10,11 @@ import (
 	"github.com/stevetosak/skiwatch/db"
 )
 
-// Tx returns a transaction for one test. Without DATABASE_URL the test is
+// emptyTables removes what a local run left, inside the test's transaction
+// only.
+const emptyTables = `DELETE FROM reports; DELETE FROM reporters; DELETE FROM watches`
+
+// Tx returns a transaction over empty tables for one test. Without DATABASE_URL the test is
 // skipped; scripts/db.sh check always sets it.
 func Tx(t *testing.T) *sql.Tx {
 	t.Helper()
@@ -28,5 +32,8 @@ func Tx(t *testing.T) *sql.Tx {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = tx.Rollback() })
+	if _, err := tx.ExecContext(t.Context(), emptyTables); err != nil {
+		t.Fatalf("empty the tables: %v", err)
+	}
 	return tx
 }

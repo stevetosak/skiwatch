@@ -6,6 +6,9 @@ import (
 	"log/slog"
 	"net/http"
 	"time"
+
+	"github.com/stevetosak/skiwatch/internal/store"
+	"github.com/stevetosak/skiwatch/internal/views"
 )
 
 // readyTimeout keeps the readiness answer inside the probe's own timeout.
@@ -15,15 +18,21 @@ const readyTimeout = 2 * time.Second
 type Deps struct {
 	// Ready says whether the database answers.
 	Ready func(context.Context) error
+	Store store.Store
+	Now   func() time.Time
 	Log   *slog.Logger
 }
 
-// New returns the handler of every route.
+// New returns the handler of every public route.
 func New(d Deps) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health/live", live)
 	mux.HandleFunc("GET /health", d.health)
-	return mux
+	mux.HandleFunc("POST /api/watches/{slug}/reports", d.postReport)
+	mux.HandleFunc("GET /w/{slug}", d.watchPage)
+	mux.Handle("GET /static/", views.Static())
+	mux.HandleFunc("GET /", d.notFound)
+	return withHeaders(mux)
 }
 
 // live is the liveness probe: it answers while the process runs and checks
@@ -43,4 +52,10 @@ func (d Deps) health(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(http.StatusOK)
+}
+
+// fail answers a fault of ours. The cause goes to the log only.
+func (d Deps) fail(w http.ResponseWriter, r *http.Request, err error) {
+	d.Log.Error("request failed", "method", r.Method, "path", r.URL.Path, "error", err)
+	http.Error(w, "skiwatch has a fault; try again later", http.StatusInternalServerError)
 }

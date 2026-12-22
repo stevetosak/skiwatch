@@ -1,0 +1,258 @@
+package views
+
+import (
+	"strconv"
+	"time"
+
+	"github.com/stevetosak/skiwatch/internal/report"
+)
+
+// Watch is the page at /w/<slug>.
+templ Watch(p WatchPage) {
+	@layout(p.Watch.Title) {
+		<header class="top">
+			<h1>{ p.Watch.Title }</h1>
+			<p>
+				{ tripDays(p.Watch) }
+				if p.Latest != nil {
+					<span class="updated">Updated <time datetime={ p.Latest.ReceivedAt.UTC().Format(time.RFC3339) } data-ago>{ ago(p.Latest.ReceivedAt, p.Now) }</time></span>
+				}
+			</p>
+		</header>
+		<main>
+			if p.IsOver() {
+				<p class="note">
+					<strong>The trip is over.</strong>
+					if p.Latest != nil {
+						This is the last report. No new ones arrive.
+					}
+				</p>
+			}
+			if p.IsOld() {
+				<p class="note note-old">
+					<strong>This report is old.</strong>
+					It arrived on { clock(p.Latest.ReceivedAt) }, and the next one did not come. Check with a resort before you drive.
+				</p>
+			}
+			if p.Latest != nil {
+				@latest(p)
+			} else if !p.IsOver() {
+				<p class="headline">There is no report yet. One arrives every morning and evening.</p>
+			}
+		</main>
+	}
+}
+
+templ latest(p WatchPage) {
+	<p class="headline">{ p.Latest.Headline }</p>
+	if p.Previous != nil {
+		@changes(p.Changes(), p.Previous.ReceivedAt)
+	}
+	if len(p.Latest.Picks) > 0 {
+		@picks(p.Latest.Report)
+	}
+	if len(p.Latest.Alerts) > 0 {
+		@alerts(p.Latest.Report)
+	}
+	<div class="columns">
+		<section class="resorts" aria-labelledby="resorts">
+			<h2 id="resorts">Resorts</h2>
+			for _, resort := range p.Latest.Resorts {
+				@resortCard(p.Latest.Report, resort)
+			}
+		</section>
+		<div class="aside">
+			if len(p.Latest.Forecast) > 0 {
+				@forecast(p.Latest.Report)
+			}
+			@sources(p.Latest.Report)
+		</div>
+	</div>
+}
+
+templ changes(c report.Changes, since time.Time) {
+	<section class="changes" aria-labelledby="changes">
+		<h2 id="changes">Changed since { clock(since) }</h2>
+		if c.None() {
+			<p>No resort opened or closed, and the picks are the same.</p>
+		} else {
+			<ul>
+				for _, change := range c.Statuses {
+					<li>
+						<strong>{ change.Resort }</strong>
+						<span>
+							was { statusInText(change.Before) }, now{ " " }
+							@status(change.After)
+						</span>
+					</li>
+				}
+				for _, change := range c.Picks {
+					<li>
+						<strong>{ day(change.Date) }</strong>
+						<span>was { resortInText(change.Before) }, now <b>{ resortInText(change.After) }</b></span>
+					</li>
+				}
+			</ul>
+		}
+	</section>
+}
+
+templ picks(r report.Report) {
+	<section class="picks" aria-labelledby="picks">
+		<h2 id="picks">Where to ski</h2>
+		<ol>
+			for _, pick := range r.Picks {
+				<li>
+					<h3>{ day(pick.Date) }</h3>
+					<p class="pick">{ resortOrNone(r.PickedResort(pick)) }</p>
+					<p>{ pick.Reason }</p>
+					<p class="confidence">{ confidenceWords(pick.Confidence) }</p>
+				</li>
+			}
+		</ol>
+	</section>
+}
+
+templ resortCard(r report.Report, resort report.Resort) {
+	<article class="resort">
+		<div class="resort-text">
+			<h3>
+				{ resort.Name }
+				@status(resort.Status)
+			</h3>
+			<p>{ resort.Summary }</p>
+			<dl>
+				<div>
+					<dt>Lifts open</dt>
+					<dd>{ openOf(resort.Lifts.Open, resort.Lifts.Total, "") }</dd>
+				</div>
+				<div>
+					<dt>Runs open</dt>
+					<dd>{ openOf(resort.RunsKM.Open, resort.RunsKM.Total, " km") }</dd>
+				</div>
+				if resort.LastSnowfall != nil {
+					<div>
+						<dt>Last snowfall</dt>
+						<dd>{ day(*resort.LastSnowfall) }</dd>
+					</div>
+				}
+			</dl>
+		</div>
+		<div class="stakes">
+			@stake("Base", resort.SnowCM.Base, stakeScale(r))
+			@stake("Top", resort.SnowCM.Upper, stakeScale(r))
+		</div>
+		if len(resort.Items) > 0 {
+			<details>
+				<summary>
+					What the sources say
+					if sourcesDisagree(resort) {
+						<span class="disagree">They disagree</span>
+					}
+				</summary>
+				<ul>
+					for _, item := range resort.Items {
+						@itemOf(r, item)
+					}
+				</ul>
+			</details>
+		}
+	</article>
+}
+
+templ itemOf(r report.Report, item report.Item) {
+	<li>
+		<p>{ item.Text }</p>
+		<p class="origin">
+			<span class={ "reliability", "reliability-" + string(item.Reliability) }>{ reliabilityWords(item.Reliability) }</span>
+			@sourceLink(r, item.SourceID)
+			{ day(item.Date) }
+		</p>
+		if item.ConflictsWith != nil {
+			<p class="origin">
+				Says otherwise:
+				@sourceLink(r, *item.ConflictsWith)
+			</p>
+		}
+	</li>
+}
+
+// stake draws the depth of the snow. The words under it say the same.
+templ stake(place string, cm *int, scale int) {
+	<div class={ "stake", templ.KV("stake-unknown", cm == nil) }>
+		<svg viewBox="0 0 40 104" aria-hidden="true">
+			for band := range stakeBands {
+				<rect class={ "band", templ.KV("band-dark", band%2 == 0) } x="16" y={ strconv.Itoa(2 + band*stakeHeight/stakeBands) } width="8" height="10"></rect>
+			}
+			<rect class="pole" x="16" y="2" width="8" height="100"></rect>
+			if cm != nil {
+				<rect class="snow" x="0" y={ strconv.Itoa(2 + stakeHeight - snowOnStake(*cm, scale)) } width="40" height={ strconv.Itoa(snowOnStake(*cm, scale)) }></rect>
+			}
+			<rect class="ground" x="0" y="102" width="40" height="2"></rect>
+		</svg>
+		<p>{ place } <b>{ depth(cm) }</b></p>
+	</div>
+}
+
+templ alerts(r report.Report) {
+	<section class="alerts" aria-labelledby="alerts">
+		<h2 id="alerts">On the way there</h2>
+		<ul>
+			for _, alert := range r.Alerts {
+				<li>
+					<p>{ alert.Text }</p>
+					<p class="origin">
+						@sourceLink(r, alert.SourceID)
+					</p>
+				</li>
+			}
+		</ul>
+	</section>
+}
+
+templ forecast(r report.Report) {
+	<section aria-labelledby="forecast">
+		<h2 id="forecast">Forecast</h2>
+		<ul>
+			for _, f := range r.Forecast {
+				<li>
+					<h3>{ days(f.From, f.To) }</h3>
+					<p>{ f.Text }</p>
+					<p class="origin">
+						{ resortNames(r, f.Resorts) }.
+						if f.SnowLineM != nil {
+							{ snowLine(*f.SnowLineM) }.
+						}
+					</p>
+				</li>
+			}
+		</ul>
+	</section>
+}
+
+templ sources(r report.Report) {
+	<section class="sources" aria-labelledby="sources">
+		<h2 id="sources">Sources</h2>
+		<ul>
+			for _, source := range r.Sources {
+				<li>
+					<a href={ templ.URL(source.URL) } rel="noopener noreferrer">{ source.Title }</a>
+					<span class="origin">{ day(source.Date) }</span>
+				</li>
+			}
+		</ul>
+		for _, gap := range r.Gaps {
+			<p class="origin">Missing: { gap }</p>
+		}
+	</section>
+}
+
+templ sourceLink(r report.Report, id string) {
+	if source, ok := r.Source(id); ok {
+		<a href={ templ.URL(source.URL) } rel="noopener noreferrer">{ source.Title }</a>
+	}
+}
+
+templ status(s report.Status) {
+	<span class={ "status", "status-" + string(s) }>{ statusWord(s) }</span>
+}

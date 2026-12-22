@@ -1,0 +1,167 @@
+{
+  "schema": "report.v1",
+  "run_id": "2026-12-22T07:17+01:00",
+  "generated_at": "2026-12-22T06:21:40Z",
+  "headline": "Seli opened its first lifts, and Kaimaktsalan has 20 cm of new snow",
+  "resorts": [
+    {
+      "id": "kaimaktsalan",
+      "name": "Voras–Kaimaktsalan",
+      "status": "unknown",
+      "lifts": {
+        "open": null,
+        "total": 5
+      },
+      "runs_km": {
+        "open": null,
+        "total": 3.8
+      },
+      "snow_cm": {
+        "base": 35,
+        "upper": 45
+      },
+      "last_snowfall": "2026-12-22",
+      "summary": "20 cm of new snow. No source says yet which lifts run today.",
+      "items": [
+        {
+          "text": "20 cm of new snow since the evening, and it still snows.",
+          "source_id": "group-1222",
+          "date": "2026-12-22",
+          "reliability": "unverified",
+          "conflicts_with": null
+        }
+      ]
+    },
+    {
+      "id": "pigadia",
+      "name": "3-5 Pigadia",
+      "status": "partial",
+      "lifts": {
+        "open": 5,
+        "total": 8
+      },
+      "runs_km": {
+        "open": 1.3,
+        "total": 4.2
+      },
+      "snow_cm": {
+        "base": 40,
+        "upper": 10
+      },
+      "last_snowfall": null,
+      "summary": "The strongest of the three, thanks to its snow guns. Icy in the morning.",
+      "items": [
+        {
+          "text": "Five of eight lifts and 1.3 km of runs are open.",
+          "source_id": "snowreport-1220",
+          "date": "2026-12-20",
+          "reliability": "official",
+          "conflicts_with": null
+        }
+      ]
+    },
+    {
+      "id": "seli",
+      "name": "Seli",
+      "status": "partial",
+      "lifts": {
+        "open": 3,
+        "total": 11
+      },
+      "runs_km": {
+        "open": null,
+        "total": null
+      },
+      "snow_cm": {
+        "base": 20,
+        "upper": null
+      },
+      "last_snowfall": null,
+      "summary": "Three lifts run since this morning, on the lower runs.",
+      "items": [
+        {
+          "text": "The permit is there, and three lifts opened at 09:00.",
+          "source_id": "inveria-1222",
+          "date": "2026-12-22",
+          "reliability": "media",
+          "conflicts_with": null
+        }
+      ]
+    }
+  ],
+  "forecast": [
+    {
+      "from": "2026-12-23",
+      "to": "2026-12-24",
+      "resorts": [
+        "kaimaktsalan",
+        "pigadia",
+        "seli"
+      ],
+      "snow_line_m": [
+        1400,
+        1700
+      ],
+      "text": "A wider wave with snow at all three resorts."
+    }
+  ],
+  "alerts": [
+    {
+      "text": "Snow chains are needed on the road from Arnissa to Kaimaktsalan.",
+      "source_id": "police-1222"
+    }
+  ],
+  "picks": [
+    {
+      "date": "2027-01-01",
+      "resort_id": "pigadia",
+      "confidence": "low",
+      "reason": "The snow guns make it the safest choice."
+    },
+    {
+      "date": "2027-01-02",
+      "resort_id": "seli",
+      "confidence": "medium",
+      "reason": "More snow is due, and the lower runs are open."
+    },
+    {
+      "date": "2027-01-03",
+      "resort_id": "kaimaktsalan",
+      "confidence": "low",
+      "reason": "It gets the most snow of the three, if its lifts run."
+    }
+  ],
+  "gaps": [
+    "Facebook, Instagram and Reddit had nothing with a date in the last 24 hours."
+  ],
+  "sources": [
+    {
+      "id": "snowreport-1220",
+      "title": "Snow Report",
+      "url": "https://www.snowreport.gr",
+      "date": "2026-12-20",
+      "kind": "official"
+    },
+    {
+      "id": "inveria-1222",
+      "title": "InVeria on the opening of Seli",
+      "url": "https://www.inveria.gr/2026/12/",
+      "date": "2026-12-22",
+      "kind": "media"
+    },
+    {
+      "id": "group-1222",
+      "title": "A post in a public group of skiers",
+      "url": "https://www.facebook.com/groups/",
+      "date": "2026-12-22",
+      "kind": "unverified"
+    },
+    {
+      "id": "police-1222",
+      "title": "Hellenic Police, road advisories",
+      "url": "https://www.astynomia.gr",
+      "date": "2026-12-22",
+      "kind": "official"
+    }
+  ]
+}

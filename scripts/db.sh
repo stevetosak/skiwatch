@@ -4,6 +4,7 @@
 #   scripts/db.sh up       start an empty PostgreSQL and create the app's role
 #   scripts/db.sh migrate  apply the migrations
 #   scripts/db.sh gen      regenerate the jet code from the migrated database
+#                          and the Go code of the templates
 #   scripts/db.sh serve    run the service against it
 #   scripts/db.sh psql     open psql as the app's role
 #   scripts/db.sh down     stop and remove the database
@@ -20,6 +21,7 @@ PORT=55433
 ROLE=skiwatch
 DATABASE=skiwatch
 GEN_DIR=db/gen
+VIEWS_DIR=internal/views
 
 if [ "${1:-}" = check ]; then
 	CONTAINER=skiwatch-check
@@ -73,6 +75,7 @@ migrate() {
 gen() {
 	rm -rf "$GEN_DIR"
 	go run ./cmd/dbgen -out "$GEN_DIR"
+	go tool templ generate -path "$VIEWS_DIR" >/dev/null
 }
 
 check() {
@@ -89,9 +92,9 @@ check() {
 	gen
 	go vet ./...
 	go test -count=1 ./...
-	if [ -n "$(git status --porcelain -- "$GEN_DIR")" ]; then
-		echo "db: the committed jet code differs from the migrated schema:" >&2
-		git status --porcelain -- "$GEN_DIR" >&2
+	if [ -n "$(git status --porcelain -- "$GEN_DIR" "$VIEWS_DIR")" ]; then
+		echo "db: the committed generated code differs from its sources (jet: the schema; templ: the .templ files):" >&2
+		git status --porcelain -- "$GEN_DIR" "$VIEWS_DIR" >&2
 		exit 1
 	fi
 	echo "db: check passed"
@@ -106,7 +109,7 @@ serve) go run ./cmd/skiwatch serve ;;
 check) check ;;
 psql) docker exec -it "$CONTAINER" psql -X -U "$ROLE" -d "$DATABASE" ;;
 *)
-	sed -n '2,15p' "$0" >&2
+	sed -n '2,16p' "$0" >&2
 	exit 2
 	;;
 esac
