@@ -19,3 +19,12 @@ scripts/db.sh migrate   # apply the migrations
 scripts/db.sh serve     # the service on http://localhost:8080
 scripts/db.sh check     # everything CI checks, from an empty database
 ```
+
+## How it ships
+
+A merge to `main` runs the checks, pushes the image `stevetosak/skiwatch` to
+Docker Hub and opens a pull request on
+[the infrastructure repository](https://github.com/stevetosak/hetzner-cloud-infra)
+that sets the new tag; the cluster rolls when that one is merged. The image
+serves on port 8080 and needs `DATABASE_URL`. The same image applies the
+migrations with the argument `migrate`, which runs before the service starts.
