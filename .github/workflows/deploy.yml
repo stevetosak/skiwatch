@@ -56,7 +56,7 @@ jobs:
     timeout-minutes: 15
     steps:
       # @master, as the action asks: it lives with the overlay it changes.
-      - uses: stevetosak/hetzner-cloud-infra/.github/actions/tag-bump@master
+      - uses: stevetosak/kluster/.github/actions/tag-bump@master
         with:
           private-key: ${{ secrets.TAG_BUMP_APP_KEY }}
           overlay-dir: projects/skiwatch/web/manifests/overlays/dev

@@ -60,7 +60,7 @@ service without help, and the page shows the second one and what changed, at
 - [x] Process: the comparison of two reports, as a list of changes.
 - [x] Display: the watch's page with the latest report, its changes, the note
       for old data and the note after the trip.
-- [ ] Deploy: the image, the route, the database and the Secrets on the cluster.
+- [x] Deploy: the image, the route, the database and the Secrets on the cluster.
 - [ ] Send: the scheduled task's prompt and its cloud environment, with the
       reporter's token. The draft of the prompt is
       [reporter-prompt.md](../reporter-prompt.md).
