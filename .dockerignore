@@ -1,0 +1,8 @@
+# The image is built from these files only, so local state and the docs stay
+# out of the build context. A new top-level package needs a line here.
+*
+!go.mod
+!go.sum
+!cmd/
+!db/
+!internal/

@@ -1,11 +1,14 @@
 # From an empty PostgreSQL on the cluster's image: apply the migrations,
 # regenerate the jet code, vet and test, and fail if the committed jet code
-# differs (scripts/db.sh check).
+# differs (scripts/db.sh check). A pull request also builds the image, so a
+# broken Dockerfile shows before the merge; on main, deploy.yml calls this
+# workflow as its gate and builds the image itself.
 name: check
 
 on:
   pull_request:
     branches: [main]
+  workflow_call:
 
 permissions:
   contents: read
@@ -24,3 +27,16 @@ jobs:
         with:
           go-version-file: go.mod
       - run: scripts/db.sh check
+
+  image:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: false
+          cache-from: type=gha

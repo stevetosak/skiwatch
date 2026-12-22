@@ -1,0 +1,64 @@
+# On each merge to main: the checks, then the image stevetosak/skiwatch on
+# Docker Hub, then a pull request on cloud-infra that sets the new tag in the
+# overlay; Argo CD rolls the pod when it is merged. A merge that changes only
+# documentation deploys nothing.
+name: deploy
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Runs queue in merge order; none is cancelled halfway.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  IMAGE: stevetosak/skiwatch
+  TAG: alpha-${{ github.sha }}
+
+jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+
+  image:
+    if: github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ env.TAG }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    needs: image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # @master, as the action asks: it lives with the overlay it changes.
+      - uses: stevetosak/hetzner-cloud-infra/.github/actions/tag-bump@master
+        with:
+          private-key: ${{ secrets.TAG_BUMP_APP_KEY }}
+          overlay-dir: projects/skiwatch/web/manifests/overlays/dev
+          image: ${{ env.IMAGE }}
+          tag: ${{ env.TAG }}
