@@ -54,10 +54,10 @@ service without help, and the page shows the second one and what changed, at
 1280 and 390 px wide.
 
 - [x] Store: the tables for watches, reporters and reports.
-- [ ] Process: the endpoint that checks a report and its reporter's token,
-      stores it, and answers 201, 200 for a run it has, 401 or 422 with the
-      fault.
-- [ ] Process: the comparison of two reports, as a list of changes.
+- [x] Process: the endpoint that checks a report and its reporter's token,
+      stores it, and answers 201, 200 for a run it has, 401, 422 with the
+      fault, or 409 after the trip.
+- [x] Process: the comparison of two reports, as a list of changes.
 - [ ] Display: the watch's page with the latest report, its changes, the note
       for old data and the note after the trip.
 - [ ] Deploy: the image, the route, the database and the Secrets on the cluster.

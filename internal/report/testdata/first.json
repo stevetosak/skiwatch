@@ -1,0 +1,100 @@
+{
+  "schema": "report.v1",
+  "run_id": "2026-12-21T19:17+01:00",
+  "generated_at": "2026-12-21T18:20:11Z",
+  "headline": "3-5 Pigadia is the only resort with real skiing; snow is due from Tuesday",
+  "resorts": [
+    {
+      "id": "kaimaktsalan",
+      "name": "Voras–Kaimaktsalan",
+      "status": "partial",
+      "lifts": { "open": 1, "total": 5 },
+      "runs_km": { "open": null, "total": 3.8 },
+      "snow_cm": { "base": 15, "upper": 25 },
+      "last_snowfall": "2026-12-13",
+      "summary": "Baby lifts only; the cover is rated not enough.",
+      "items": [
+        {
+          "text": "One of five lifts runs, with 15 cm at the base and 25 cm at the top.",
+          "source_id": "snowreport-1220",
+          "date": "2026-12-20",
+          "reliability": "official",
+          "conflicts_with": "fouit-1218"
+        },
+        {
+          "text": "Closed for skiing; the chairlift takes visitors up for the view.",
+          "source_id": "fouit-1218",
+          "date": "2026-12-18",
+          "reliability": "media",
+          "conflicts_with": "snowreport-1220"
+        }
+      ]
+    },
+    {
+      "id": "pigadia",
+      "name": "3-5 Pigadia",
+      "status": "partial",
+      "lifts": { "open": 5, "total": 8 },
+      "runs_km": { "open": 1.3, "total": 4.2 },
+      "snow_cm": { "base": 40, "upper": 10 },
+      "last_snowfall": null,
+      "summary": "The strongest of the three, thanks to its snow guns. Icy in the morning.",
+      "items": [
+        {
+          "text": "Five of eight lifts and 1.3 km of runs are open.",
+          "source_id": "snowreport-1220",
+          "date": "2026-12-20",
+          "reliability": "official",
+          "conflicts_with": null
+        }
+      ]
+    },
+    {
+      "id": "seli",
+      "name": "Seli",
+      "status": "closed",
+      "lifts": { "open": 0, "total": 11 },
+      "runs_km": { "open": null, "total": null },
+      "snow_cm": { "base": null, "upper": null },
+      "last_snowfall": null,
+      "summary": "Closed for skiing. The chalet is open and the permit is pending.",
+      "items": [
+        {
+          "text": "The operator waits for the permit and says that the lifts are ready.",
+          "source_id": "inveria-1219",
+          "date": "2026-12-19",
+          "reliability": "media",
+          "conflicts_with": null
+        }
+      ]
+    }
+  ],
+  "forecast": [
+    {
+      "from": "2026-12-22",
+      "to": "2026-12-22",
+      "resorts": ["kaimaktsalan"],
+      "snow_line_m": [1600, 2000],
+      "text": "Snow, mainly at Kaimaktsalan."
+    },
+    {
+      "from": "2026-12-23",
+      "to": "2026-12-24",
+      "resorts": ["kaimaktsalan", "pigadia", "seli"],
+      "snow_line_m": [1400, 1700],
+      "text": "A wider wave with snow at all three resorts."
+    }
+  ],
+  "alerts": [],
+  "picks": [
+    { "date": "2027-01-01", "resort_id": "pigadia", "confidence": "low", "reason": "The snow guns make it the safest choice." },
+    { "date": "2027-01-02", "resort_id": "pigadia", "confidence": "low", "reason": "Nothing else has enough runs open." },
+    { "date": "2027-01-03", "resort_id": null, "confidence": "low", "reason": "Rain is possible, and it is too early to say." }
+  ],
+  "gaps": ["Facebook, Instagram and Reddit had nothing with a date in the last 24 hours."],
+  "sources": [
+    { "id": "snowreport-1220", "title": "Snow Report", "url": "https://www.snowreport.gr", "date": "2026-12-20", "kind": "official" },
+    { "id": "fouit-1218", "title": "fouit.gr on the weekend of 19 December", "url": "https://fouit.gr/2026/12/18/", "date": "2026-12-18", "kind": "media" },
+    { "id": "inveria-1219", "title": "InVeria on Seli", "url": "https://www.inveria.gr/2026/12/", "date": "2026-12-19", "kind": "media" }
+  ]
+}

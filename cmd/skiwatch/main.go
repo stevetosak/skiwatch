@@ -2,6 +2,9 @@
 //
 //	skiwatch migrate  apply the database migrations at DATABASE_URL
 //	skiwatch serve    answer HTTP requests at ADDR (default :8080)
+//
+//	skiwatch add-watch <slug> <title> <first day> <last day>
+//	skiwatch add-reporter <watch> <name>   its token comes on standard input
 package main
 
 import (
@@ -17,9 +20,14 @@ import (
 
 	"github.com/stevetosak/skiwatch/db"
 	"github.com/stevetosak/skiwatch/internal/server"
+	"github.com/stevetosak/skiwatch/internal/store"
+	"github.com/stevetosak/skiwatch/internal/watch"
 )
 
-const usage = "usage: skiwatch migrate|serve"
+const usage = `usage: skiwatch migrate
+       skiwatch serve
+       skiwatch add-watch <slug> <title> <first day> <last day>
+       skiwatch add-reporter <watch> <name>   (its token on standard input)`
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -32,14 +40,19 @@ func main() {
 }
 
 func run(ctx context.Context, args []string) error {
-	if len(args) != 1 {
+	if len(args) == 0 {
 		return errors.New(usage)
 	}
-	switch args[0] {
-	case "migrate":
+	command, args := args[0], args[1:]
+	switch {
+	case command == "migrate" && len(args) == 0:
 		return migrate(ctx)
-	case "serve":
+	case command == "serve" && len(args) == 0:
 		return serve(ctx)
+	case command == "add-watch" && len(args) == 4:
+		return addWatch(ctx, watch.Watch{Slug: args[0], Title: args[1], StartsOn: args[2], EndsOn: args[3]})
+	case command == "add-reporter" && len(args) == 2:
+		return addReporter(ctx, args[0], args[1], os.Stdin)
 	default:
 		return errors.New(usage)
 	}
@@ -82,9 +95,15 @@ func serve(ctx context.Context) error {
 	if addr == "" {
 		addr = ":8080"
 	}
+	deps := server.Deps{
+		Ready: database.Pool.Ping,
+		Store: store.Store{DB: database.SQL},
+		Now:   time.Now,
+		Log:   log,
+	}
 	httpServer := &http.Server{
 		Addr:              addr,
-		Handler:           server.New(server.Deps{Ready: database.Pool.Ping, Log: log}),
+		Handler:           server.New(deps),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      30 * time.Second,
