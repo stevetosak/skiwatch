@@ -63,9 +63,8 @@ service without help, and the page shows the second one and what changed, at
 - [x] Deploy: the image, the route, the database and the Secrets on the cluster.
 - [ ] Send: the scheduled task's prompt and its cloud environment, with the
       reporter's token. The draft of the prompt is
-      [reporter-prompt.md](../reporter-prompt.md). With the first watch, check
-      that its `skiwatch_last_report_timestamp_seconds` shows in Prometheus: the
-      alert has had no live series to read yet.
+      [reporter-prompt.md](../reporter-prompt.md). The first watch's
+      `skiwatch_last_report_timestamp_seconds` shows in Prometheus.
 - [x] The time of the last good report as a metric, and its alert, which belongs
       to the cluster (`SkiwatchReportMissing`).
 
